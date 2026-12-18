@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ Tay Ghi Chú</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: #ffffff;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .note-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        textarea {
+            height: 90px;
+            resize: vertical;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        button {
+            padding: 9px 16px;
+            background-color: #333;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #555;
+        }
+        .cancel-link {
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+        }
+        .note-item {
+            border: 1px solid #e0e0e0;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            background-color: #fafafa;
+            position: relative;
+        }
+        .note-item h3 {
+            margin: 0 0 6px 0;
+            font-size: 16px;
+            padding-right: 100px;
+        }
+        .note-item p {
+            margin: 0;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+        .actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 5px;
+        }
+        .edit-link, .delete-link {
+            color: white;
+            text-decoration: none;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 3px;
+        }
+        .edit-link {
+            background-color: #0275d8;
+        }
+        .delete-link {
+            background-color: #d9534f;
+        }
+        .empty-msg {
+            color: #888;
+            font-style: italic;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>{{ 'Chỉnh Sửa Ghi Chú' if edit_note else 'Sổ Tay Ghi Chú' }}</h2>
+    
+    <form class="note-form" method="POST" action="{{ '/edit/' ~ edit_note['id'] if edit_note else '/' }}">
+        <input type="text" name="title" placeholder="Tiêu đề ghi chú..." value="{{ edit_note['title'] if edit_note else '' }}">
+        <textarea name="content" placeholder="Nhập nội dung ghi chú tại đây..." required>{{ edit_note['content'] if edit_note else '' }}</textarea>
+        <div class="btn-group">
+            <button type="submit">{{ 'Cập nhật ghi chú' if edit_note else 'Lưu ghi chú' }}</button>
+            {% if edit_note %}
+                <a href="/" class="cancel-link">Hủy sửa</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="notes-list">
+        {% if notes %}
+            {% for note in notes %}
+                <div class="note-item">
+                    <div class="actions">
+                        <a href="/edit/{{ note['id'] }}" class="edit-link">Sửa</a>
+                        <a href="/delete/{{ note['id'] }}" class="delete-link" onclick="return confirm('Bạn có chắc muốn xóa ghi chú này?');">Xóa</a>
+                    </div>
+                    <h3>{{ note['title'] }}</h3>
+                    <p>{{ note['content'] }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-msg">Chưa có ghi chú nào.</p>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
